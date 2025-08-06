@@ -55,7 +55,7 @@ docker-compose up db -d
 Create a `.env.local` file:
 
 ```bash
-DATABASE_URL="postgresql://postgres:password@localhost:5432/mathquest"
+DATABASE_URL="postgresql://user:password@localhost:5432/mathquest"
 ```
 
 ### 4. Database Migration and Seeding

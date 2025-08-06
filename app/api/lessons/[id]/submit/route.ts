@@ -41,10 +41,18 @@ export async function POST(
       );
     }
 
-    const body: SubmitRequest = await request.json();
+    let body: SubmitRequest;
+    try {
+      body = await request.json();
+    } catch (error) {
+      return NextResponse.json(
+        { error: "Validation", message: "Invalid JSON in request body" },
+        { status: 400 },
+      );
+    }
 
     // Validation
-    if (!body.attempt_id) {
+    if (!body || !body.attempt_id) {
       return NextResponse.json(
         { error: "Validation", message: "attempt_id is required" },
         { status: 400 },
