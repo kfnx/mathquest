@@ -8,6 +8,7 @@ async function seed() {
   // Create demo user (ignore if already exists)
   let demoUser;
   try {
+    console.log("📝 Creating demo user...");
     demoUser = await db
       .insert(users)
       .values({
@@ -16,25 +17,36 @@ async function seed() {
         email: "demo@mathquest.com",
       })
       .returning();
-  } catch {
+    console.log("✅ Demo user created successfully");
+  } catch (error) {
+    console.log("ℹ️ Demo user already exists, fetching existing user...");
     // User already exists, get the existing user
-    demoUser = await db
-      .select()
-      .from(users)
-      .where(eq(users.id, "00000000-0000-0000-0000-000000000001"))
-      .limit(1);
+    try {
+      demoUser = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, "00000000-0000-0000-0000-000000000001"))
+        .limit(1);
+      console.log("✅ Demo user retrieved successfully");
+    } catch (fetchError) {
+      console.error("❌ Failed to fetch existing demo user:", fetchError);
+      throw fetchError;
+    }
   }
 
   // Create user stats for demo user (ignore if already exists)
   try {
+    console.log("📊 Creating user stats for demo user...");
     await db.insert(userStats).values({
       userId: demoUser[0].id,
       totalXp: 0,
       currentStreak: 0,
       bestStreak: 0,
     });
+    console.log("✅ User stats created successfully");
   } catch (error) {
-    // User stats already exist, skip
+    console.log("ℹ️ User stats already exist, skipping...");
+    console.log("Error details:", error);
   }
 
   // Create lessons
@@ -60,9 +72,12 @@ async function seed() {
   ];
 
   try {
+    console.log("📚 Creating lessons...");
     await db.insert(lessons).values(lessonData);
+    console.log("✅ Lessons created successfully");
   } catch (error) {
-    // Lessons already exist, skip
+    console.log("ℹ️ Lessons already exist, skipping...");
+    console.log("Error details:", error);
   }
 
   // Create problems for Basic Arithmetic
@@ -106,9 +121,12 @@ async function seed() {
   ];
 
   try {
+    console.log("🔢 Creating arithmetic problems...");
     await db.insert(problems).values(arithmeticProblems);
+    console.log("✅ Arithmetic problems created successfully");
   } catch (error) {
-    // Problems already exist, skip
+    console.log("ℹ️ Arithmetic problems already exist, skipping...");
+    console.log("Error details:", error);
   }
 
   // Create multiple choice options for arithmetic problems
@@ -164,9 +182,12 @@ async function seed() {
   ];
 
   try {
+    console.log("📝 Creating arithmetic problem options...");
     await db.insert(problemOptions).values(arithmeticOptions);
+    console.log("✅ Arithmetic problem options created successfully");
   } catch (error) {
-    // Options already exist, skip
+    console.log("ℹ️ Arithmetic problem options already exist, skipping...");
+    console.log("Error details:", error);
   }
 
   // Create problems for Multiplication Mastery
@@ -210,9 +231,12 @@ async function seed() {
   ];
 
   try {
+    console.log("✖️ Creating multiplication problems...");
     await db.insert(problems).values(multiplicationProblems);
+    console.log("✅ Multiplication problems created successfully");
   } catch (error) {
-    // Problems already exist, skip
+    console.log("ℹ️ Multiplication problems already exist, skipping...");
+    console.log("Error details:", error);
   }
 
   // Create multiple choice options for multiplication problems
@@ -268,9 +292,12 @@ async function seed() {
   ];
 
   try {
+    console.log("📝 Creating multiplication problem options...");
     await db.insert(problemOptions).values(multiplicationOptions);
+    console.log("✅ Multiplication problem options created successfully");
   } catch (error) {
-    // Options already exist, skip
+    console.log("ℹ️ Multiplication problem options already exist, skipping...");
+    console.log("Error details:", error);
   }
 
   // Create problems for Division Basics
@@ -314,9 +341,12 @@ async function seed() {
   ];
 
   try {
+    console.log("➗ Creating division problems...");
     await db.insert(problems).values(divisionProblems);
+    console.log("✅ Division problems created successfully");
   } catch (error) {
-    // Problems already exist, skip
+    console.log("ℹ️ Division problems already exist, skipping...");
+    console.log("Error details:", error);
   }
 
   // Create multiple choice options for division problems
@@ -372,16 +402,41 @@ async function seed() {
   ];
 
   try {
+    console.log("📝 Creating division problem options...");
     await db.insert(problemOptions).values(divisionOptions);
+    console.log("✅ Division problem options created successfully");
   } catch (error) {
-    // Options already exist, skip
+    console.log("ℹ️ Division problem options already exist, skipping...");
+    console.log("Error details:", error);
+  }
+
+  // Verify data was inserted
+  console.log("🔍 Verifying seeded data...");
+  try {
+    const lessonCount = await db.select().from(lessons);
+    const problemCount = await db.select().from(problems);
+    const optionCount = await db.select().from(problemOptions);
+    const userCount = await db.select().from(users);
+    const statsCount = await db.select().from(userStats);
+
+    console.log(`📊 Database summary:`);
+    console.log(`   - Lessons: ${lessonCount.length}`);
+    console.log(`   - Problems: ${problemCount.length}`);
+    console.log(`   - Problem Options: ${optionCount.length}`);
+    console.log(`   - Users: ${userCount.length}`);
+    console.log(`   - User Stats: ${statsCount.length}`);
+  } catch (error) {
+    console.error("❌ Failed to verify seeded data:", error);
   }
 
   console.log("✅ Database seeded successfully!");
 }
 
 seed()
-  .catch(console.error)
+  .catch((error) => {
+    console.error("❌ Seeding failed:", error);
+    process.exit(1);
+  })
   .finally(() => {
     process.exit(0);
   });

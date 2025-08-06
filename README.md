@@ -2,29 +2,14 @@
 
 A Duolingo-style math learning app for teenagers built with Next.js, TypeScript, and PostgreSQL.
 
-## Features
-
-- 📚 **Interactive Math Lessons**: Complete lessons with multiple choice and input problems
-- 🏆 **XP & Streak System**: Earn XP for correct answers and maintain learning streaks
-- 📊 **Progress Tracking**: Visual progress indicators and detailed statistics
-- 🎯 **Idempotent Submissions**: Safe answer submission with duplicate protection
-- 📱 **Mobile-First Design**: Responsive design that works great on mobile devices
-- 🎨 **Modern UI**: Beautiful, engaging interface with smooth animations
-
-## Tech Stack
-
-- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS
-- **Backend**: Next.js API Routes
-- **Database**: PostgreSQL with Drizzle ORM
-- **Styling**: Tailwind CSS with custom gradients and animations
+Live demo: https://mathquest.kafin.dev
 
 ## Quick Start
 
 ### Prerequisites
 
 - Node.js 18+
-- PostgreSQL database
-- Docker (optional, for local PostgreSQL)
+- Docker
 
 ### 1. Clone and Install
 
@@ -46,7 +31,7 @@ docker-compose up db -d
 # Host: localhost
 # Port: 5432
 # Database: mathquest
-# Username: postgres
+# Username: user
 # Password: password
 ```
 
@@ -61,10 +46,10 @@ DATABASE_URL="postgresql://user:password@localhost:5432/mathquest"
 ### 4. Database Migration and Seeding
 
 ```bash
-# Generate and run migrations
+# Generate schema (on new changes)
 npm run db:generate
+# Run migration, create tables
 npm run db:migrate
-
 # Seed the database with lessons and problems
 npm run db:seed
 ```
@@ -81,20 +66,17 @@ Open [http://localhost:3000](http://localhost:3000) to view the app.
 
 Go to http://localhost:3000/api/docs for scalar API documentation
 
-## Development
+# Submission Answers
 
-### Database Commands
-
-```bash
-# Generate migrations from schema changes
-npm run db:generate
-
-# Push schema changes to database
-npm run db:push
-
-# Open Drizzle Studio
-npm run db:studio
-
-# Seed database
-npm run db:seed
-```
+- Time spent and what you cut/didn't build:
+  - Kindly check the github commits for time spent
+  - I didnt build:
+    - proper frontend error handling (just realized this after i finished with things)
+    - layered code architechture on the backend. (spend too much time on frontend and setup)
+    - API unit test (I tested things manually, forgot about this)
+- Your approach to designing engaging post-lesson progress reveals (how would you keep teens motivated?)
+  - it should have better micro-interaction and add immersive sounds. add social leaderboard for competitive people.
+- How you'd handle 1000+ students using this simultaneously (2-3 sentences)
+  - use completely different, more performant backend, add caching.
+- Product review section: 2-3 things that work well for teens + 2-3 specific improvements
+  - basically what duolingo did, world class animation, immersive sound, performant app, social shares.

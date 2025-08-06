@@ -66,21 +66,7 @@ export async function POST(
       );
     }
 
-    // Check if this attempt was already processed (idempotency)
-    const existingSubmission = await db
-      .select()
-      .from(submissions)
-      .where(eq(submissions.attemptId, body.attempt_id))
-      .limit(1);
-
-    if (existingSubmission.length > 0) {
-      return NextResponse.json(
-        { error: "DuplicateAttempt", message: "This attempt_id was already processed" },
-        { status: 409 },
-      );
-    }
-
-    // Get lesson problems with correct answers
+    // Get lesson problems with correct answers (outside transaction for validation)
     const lessonProblems = await db
       .select()
       .from(problems)
@@ -141,142 +127,170 @@ export async function POST(
       }
     }
 
-    // Get current user stats
-    const userStatsData = await db
-      .select()
-      .from(userStats)
-      .where(eq(userStats.userId, DEMO_USER_ID))
-      .limit(1);
+    // Execute all database operations in a transaction
+    const result = await db.transaction(async (tx) => {
+      // Check if this attempt was already processed (idempotency) - now in transaction
+      const existingSubmission = await tx
+        .select()
+        .from(submissions)
+        .where(eq(submissions.attemptId, body.attempt_id))
+        .limit(1);
 
-    let currentStats = userStatsData[0];
-    if (!currentStats) {
-      // Create user stats if they don't exist
-      currentStats = await db
-        .insert(userStats)
-        .values({
-          userId: DEMO_USER_ID,
-          totalXp: 0,
-          currentStreak: 0,
-          bestStreak: 0,
-        })
-        .returning()
-        .then((res) => res[0]);
-    }
-
-    // Calculate streak
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
-
-    let newStreak = currentStats.currentStreak;
-    // let shouldIncrementStreak = false;
-
-    if (currentStats.lastActivityDate) {
-      const lastActivity = new Date(currentStats.lastActivityDate);
-      lastActivity.setUTCHours(0, 0, 0, 0);
-
-      const daysDiff = Math.floor(
-        (today.getTime() - lastActivity.getTime()) / (1000 * 60 * 60 * 24),
-      );
-
-      if (daysDiff === 1) {
-        // Consecutive day
-        newStreak = currentStats.currentStreak + 1;
-        // shouldIncrementStreak = true;
-      } else if (daysDiff > 1) {
-        // Missed a day, reset streak
-        newStreak = 1;
-        // shouldIncrementStreak = true;
+      if (existingSubmission.length > 0) {
+        throw new Error("DUPLICATE_ATTEMPT");
       }
-      // If daysDiff === 0, same day, don't increment streak
-    } else {
-      // First time activity
-      newStreak = 1;
-      // shouldIncrementStreak = true;
-    }
 
-    const newTotalXp = currentStats.totalXp + earnedXp;
-    const newBestStreak = Math.max(currentStats.bestStreak, newStreak);
+      // Get current user stats
+      const userStatsData = await tx
+        .select()
+        .from(userStats)
+        .where(eq(userStats.userId, DEMO_USER_ID))
+        .limit(1);
 
-    // Update user stats
-    await db
-      .update(userStats)
-      .set({
-        totalXp: newTotalXp,
-        currentStreak: newStreak,
-        bestStreak: newBestStreak,
-        lastActivityDate: today,
-        updatedAt: new Date(),
-      })
-      .where(eq(userStats.userId, DEMO_USER_ID));
+      let currentStats = userStatsData[0];
+      if (!currentStats) {
+        // Create user stats if they don't exist
+        currentStats = await tx
+          .insert(userStats)
+          .values({
+            userId: DEMO_USER_ID,
+            totalXp: 0,
+            currentStreak: 0,
+            bestStreak: 0,
+          })
+          .returning()
+          .then((res) => res[0]);
+      }
 
-    // Save submission for idempotency
-    await db.insert(submissions).values({
-      attemptId: body.attempt_id,
-      userId: DEMO_USER_ID,
-      lessonId,
-      answers: body.answers,
-      correctCount,
-      earnedXp,
-    });
+      // Calculate streak
+      const today = new Date();
+      today.setUTCHours(0, 0, 0, 0);
 
-    // Update lesson progress
-    const progressData = await db
-      .select()
-      .from(userProgress)
-      .where(
-        and(
-          eq(userProgress.userId, DEMO_USER_ID),
-          eq(userProgress.lessonId, lessonId),
-        ),
-      )
-      .limit(1);
+      let newStreak = currentStats.currentStreak;
 
-    const totalProblems = lessonProblems.length;
-    const isCompleted = correctCount === totalProblems;
+      if (currentStats.lastActivityDate) {
+        const lastActivity = new Date(currentStats.lastActivityDate);
+        lastActivity.setUTCHours(0, 0, 0, 0);
 
-    if (progressData.length === 0) {
-      // Create new progress record
-      await db.insert(userProgress).values({
-        userId: DEMO_USER_ID,
-        lessonId,
-        completedProblems: correctCount,
-        totalProblems,
-        isCompleted,
-        lastActivityAt: new Date(),
-      });
-    } else {
-      // Update existing progress
-      await db
-        .update(userProgress)
+        const daysDiff = Math.floor(
+          (today.getTime() - lastActivity.getTime()) / (1000 * 60 * 60 * 24),
+        );
+
+        if (daysDiff === 1) {
+          // Consecutive day
+          newStreak = currentStats.currentStreak + 1;
+        } else if (daysDiff > 1) {
+          // Missed a day, reset streak
+          newStreak = 1;
+        }
+        // If daysDiff === 0, same day, don't increment streak
+      } else {
+        // First time activity
+        newStreak = 1;
+      }
+
+      const newTotalXp = currentStats.totalXp + earnedXp;
+      const newBestStreak = Math.max(currentStats.bestStreak, newStreak);
+
+      // Update user stats
+      await tx
+        .update(userStats)
         .set({
-          completedProblems: correctCount,
-          totalProblems,
-          isCompleted,
-          lastActivityAt: new Date(),
+          totalXp: newTotalXp,
+          currentStreak: newStreak,
+          bestStreak: newBestStreak,
+          lastActivityDate: today,
           updatedAt: new Date(),
         })
+        .where(eq(userStats.userId, DEMO_USER_ID));
+
+      // Save submission for idempotency
+      await tx.insert(submissions).values({
+        attemptId: body.attempt_id,
+        userId: DEMO_USER_ID,
+        lessonId,
+        answers: body.answers,
+        correctCount,
+        earnedXp,
+      });
+
+      // Update lesson progress
+      const progressData = await tx
+        .select()
+        .from(userProgress)
         .where(
           and(
             eq(userProgress.userId, DEMO_USER_ID),
             eq(userProgress.lessonId, lessonId),
           ),
-        );
-    }
+        )
+        .limit(1);
 
-    const lessonProgress = correctCount / totalProblems;
+      const totalProblems = lessonProblems.length;
+      const isCompleted = correctCount === totalProblems;
+
+      if (progressData.length === 0) {
+        // Create new progress record
+        await tx.insert(userProgress).values({
+          userId: DEMO_USER_ID,
+          lessonId,
+          completedProblems: correctCount,
+          totalProblems,
+          isCompleted,
+          lastActivityAt: new Date(),
+        });
+      } else {
+        // Update existing progress
+        await tx
+          .update(userProgress)
+          .set({
+            completedProblems: correctCount,
+            totalProblems,
+            isCompleted,
+            lastActivityAt: new Date(),
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(userProgress.userId, DEMO_USER_ID),
+              eq(userProgress.lessonId, lessonId),
+            ),
+          );
+      }
+
+      return {
+        correctCount,
+        earnedXp,
+        newTotalXp,
+        newStreak,
+        newBestStreak,
+        totalProblems,
+      };
+    });
+
+    const lessonProgress = result.correctCount / result.totalProblems;
 
     return NextResponse.json({
-      correct_count: correctCount,
-      earned_xp: earnedXp,
-      new_total_xp: newTotalXp,
+      correct_count: result.correctCount,
+      earned_xp: result.earnedXp,
+      new_total_xp: result.newTotalXp,
       streak: {
-        current: newStreak,
-        best: newBestStreak,
+        current: result.newStreak,
+        best: result.newBestStreak,
       },
       lesson_progress: lessonProgress,
     });
   } catch (error) {
     console.error("Error submitting answers:", error);
+    
+    // Handle specific transaction errors
+    if (error instanceof Error && error.message === "DUPLICATE_ATTEMPT") {
+      return NextResponse.json(
+        { error: "DuplicateAttempt", message: "This attempt_id was already processed" },
+        { status: 409 },
+      );
+    }
+
     return NextResponse.json(
       { error: "InternalServerError", message: "Failed to submit answers" },
       { status: 500 },
