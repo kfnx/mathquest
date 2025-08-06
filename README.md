@@ -106,7 +106,7 @@ Returns user statistics including XP, streak, and progress.
 
 The app uses the following main tables:
 
-- **users**: User accounts (demo user with ID `00000000-0000-0000-0000-000000000001`)
+- **users**: User accounts
 - **lessons**: Math lessons with titles and descriptions
 - **problems**: Individual math problems within lessons
 - **problem_options**: Multiple choice options for problems

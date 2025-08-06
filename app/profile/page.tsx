@@ -65,7 +65,7 @@ export default function ProfilePage() {
             href="/"
             className="text-stone-600 hover:underline mt-2 inline-block"
           >
-            Back to lessons
+            Back
           </Link>
         </div>
       </div>
@@ -91,23 +91,17 @@ export default function ProfilePage() {
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-sm shadow-sm border-b border-stone-200">
         <div className="max-w-4xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between w-full">
             <Link
               href="/"
               className="flex items-center space-x-2 text-stone-600 hover:text-stone-800 transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
-              <span>Back to Lessons</span>
+              <span>Back</span>
             </Link>
-            <div className="text-center">
-              <h1 className="text-2xl font-bold text-stone-800">
-                Your Profile
-              </h1>
-              <p className="text-sm text-stone-600">
-                Track your learning progress
-              </p>
+            <div className="text-xl font-bold text-stone-800 w-fit">
+              Your Profile
             </div>
-            <div className="w-20"></div> {/* Spacer for centering */}
           </div>
         </div>
       </header>

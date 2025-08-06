@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Trophy, Target, BookOpen, TrendingUp, FileText, UserRound, CircleUserRound } from "lucide-react";
+import { Trophy, Target, BookOpen, TrendingUp, CircleUserRound } from "lucide-react";
 
 interface Lesson {
   id: number;
@@ -77,12 +77,7 @@ export default function Home() {
               <div className="w-10 h-10 bg-stone-100 border border-stone-300 rounded-lg flex items-center justify-center">
                 <BookOpen className="w-6 h-6 text-stone-700" />
               </div>
-              <div>
-                <h1 className="text-2xl font-bold text-stone-800">MathQuest</h1>
-                <p className="text-sm text-stone-600">
-                  Master math through interactive lessons
-                </p>
-              </div>
+              <h1 className="text-2xl font-bold text-stone-800">MathQuest</h1>
             </div>
             <div className="flex items-center space-x-3">
               <Link

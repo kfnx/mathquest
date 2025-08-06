@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle, Trophy, TrendingUp } from "lucide-react";
 import { use } from "react";
+import { Confetti, ConfettiRef } from "@/components/magicui/confetti";
 
 interface Problem {
   id: number;
@@ -54,6 +55,7 @@ export default function LessonPage({
   const [results, setResults] = useState<SubmitResponse | null>(null);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [inputValue, setInputValue] = useState("");
+  const confettiRef = useRef<ConfettiRef>(null);
 
   useEffect(() => {
     const fetchLesson = async () => {
@@ -141,6 +143,36 @@ export default function LessonPage({
         const result = await response.json();
         setResults(result);
         setShowResults(true);
+        
+        // Trigger confetti animation with multiple bursts after a short delay
+        setTimeout(() => {
+          // First burst
+          confettiRef.current?.fire({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+          
+          // Second burst from left
+          setTimeout(() => {
+            confettiRef.current?.fire({
+              particleCount: 50,
+              angle: 60,
+              spread: 55,
+              origin: { x: 0 }
+            });
+          }, 200);
+          
+          // Third burst from right
+          setTimeout(() => {
+            confettiRef.current?.fire({
+              particleCount: 50,
+              angle: 120,
+              spread: 55,
+              origin: { x: 1 }
+            });
+          }, 400);
+        }, 300);
       } else {
         const error = await response.json();
         console.error("Submit error:", error);
@@ -178,7 +210,7 @@ export default function LessonPage({
             href="/"
             className="text-stone-600 hover:underline mt-2 inline-block"
           >
-            Back to lessons
+            Back
           </Link>
         </div>
       </div>
@@ -187,7 +219,12 @@ export default function LessonPage({
 
   if (showResults && results) {
     return (
-      <div className="min-h-screen bg-[#f8f6f0]">
+      <div className="min-h-screen bg-[#f8f6f0] relative">
+        <Confetti
+          ref={confettiRef}
+          className="fixed top-0 left-0 w-full h-full pointer-events-none z-50"
+          manualstart={true}
+        />
         <div className="max-w-2xl mx-auto px-4 py-8">
           <div className="bg-white/80 backdrop-blur-sm border border-stone-200 rounded-lg shadow-lg p-8 text-center">
             <div className="mb-6">
@@ -264,17 +301,16 @@ export default function LessonPage({
               className="flex items-center space-x-2 text-stone-600 hover:text-stone-800 transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
-              <span>Back to Lessons</span>
+              <span>Back</span>
             </Link>
-            <div className="text-center">
-              <h1 className="text-xl font-semibold text-stone-800">
+            <div className="text-right pr-4">
+              <h1 className="text-lg font-semibold text-stone-800">
                 {lesson.title}
               </h1>
               <p className="text-sm text-stone-600">
                 Problem {currentProblemIndex + 1} of {lesson.problems.length}
               </p>
             </div>
-            <div className="w-20"></div> {/* Spacer for centering */}
           </div>
         </div>
       </header>
@@ -324,7 +360,7 @@ export default function LessonPage({
           {currentProblem?.type === "input" && (
             <div className="space-y-4">
               <input
-                type="text"
+                type="number"
                 value={inputValue}
                 onChange={(e) => handleInputChange(e.target.value)}
                 placeholder="Enter your answer..."
