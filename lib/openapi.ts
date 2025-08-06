@@ -356,14 +356,32 @@ export const openApiSpec: OpenAPIV3.Document = {
         type: "object",
         properties: {
           problem_id: {
-            type: "string",
-            format: "uuid",
-            description: "Problem ID",
+            oneOf: [
+              {
+                type: "string",
+                format: "uuid",
+                description: "Problem ID as UUID string",
+              },
+              {
+                type: "integer",
+                description: "Problem ID as integer",
+              },
+            ],
+            description: "Problem ID (supports both UUID string and integer formats)",
           },
           option_id: {
-            type: "string",
-            format: "uuid",
-            description: "Selected option ID (for multiple choice)",
+            oneOf: [
+              {
+                type: "string",
+                format: "uuid",
+                description: "Selected option ID as UUID string (for multiple choice)",
+              },
+              {
+                type: "integer",
+                description: "Selected option ID as integer (for multiple choice)",
+              },
+            ],
+            description: "Selected option ID (supports both UUID string and integer formats)",
           },
           value: {
             type: "string",

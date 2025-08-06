@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, CheckCircle, Trophy, TrendingUp } from "lucide-react";
 import { use } from "react";
 import { Confetti, ConfettiRef } from "@/components/magicui/confetti";
+import { v4 as uuidv4 } from "uuid";
 
 interface Problem {
   id: number;
@@ -55,6 +56,8 @@ export default function LessonPage({
   const [results, setResults] = useState<SubmitResponse | null>(null);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [inputValue, setInputValue] = useState("");
+  const [attemptId, setAttemptId] = useState<string | null>(null);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
   const confettiRef = useRef<ConfettiRef>(null);
 
   useEffect(() => {
@@ -64,6 +67,8 @@ export default function LessonPage({
         if (response.ok) {
           const lessonData = await response.json();
           setLesson(lessonData);
+          // Generate a unique attempt ID for this lesson session
+          setAttemptId(uuidv4());
         } else {
           console.error("Failed to fetch lesson");
         }
@@ -124,10 +129,16 @@ export default function LessonPage({
   };
 
   const handleSubmit = async (finalAnswers: Answer[]) => {
-    setSubmitting(true);
-    try {
-      const attemptId = `attempt_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    // Prevent multiple submissions
+    if (hasSubmitted || !attemptId) {
+      return;
+    }
 
+    setSubmitting(true);
+    setHasSubmitted(true); // Mark as submitted immediately to prevent double-clicks
+
+    try {
+      console.log("Submitting to lesson ID:", resolvedParams.id);
       const response = await fetch(`/api/lessons/${resolvedParams.id}/submit`, {
         method: "POST",
         headers: {
@@ -176,11 +187,22 @@ export default function LessonPage({
       } else {
         const error = await response.json();
         console.error("Submit error:", error);
-        alert("Failed to submit answers. Please try again.");
+        
+        // Handle duplicate attempt error specifically
+        if (error.error === "DuplicateAttempt") {
+          alert("This lesson has already been submitted. You cannot submit multiple times.");
+        } else {
+          alert("Failed to submit answers. Please try again.");
+        }
+        
+        // Reset submission state if there was an error
+        setHasSubmitted(false);
       }
     } catch (error) {
       console.error("Error submitting answers:", error);
       alert("Failed to submit answers. Please try again.");
+      // Reset submission state if there was an error
+      setHasSubmitted(false);
     } finally {
       setSubmitting(false);
     }
@@ -375,12 +397,14 @@ export default function LessonPage({
               onClick={handleNext}
               disabled={
                 submitting ||
+                hasSubmitted ||
                 (currentProblem?.type === "multiple_choice" &&
                   selectedOption === null) ||
                 (currentProblem?.type === "input" && !inputValue.trim())
               }
               className={`w-full py-4 px-6 rounded-lg font-semibold text-lg transition-all duration-200 ${
                 submitting ||
+                hasSubmitted ||
                 (currentProblem?.type === "multiple_choice" &&
                   selectedOption === null) ||
                 (currentProblem?.type === "input" && !inputValue.trim())
@@ -393,6 +417,8 @@ export default function LessonPage({
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
                   <span>Submitting...</span>
                 </div>
+              ) : hasSubmitted ? (
+                "Already Submitted"
               ) : currentProblemIndex < lesson.problems.length - 1 ? (
                 "Next Problem"
               ) : (

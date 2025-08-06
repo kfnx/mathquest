@@ -9,11 +9,16 @@ import {
 } from "@/lib/schema";
 import { eq, and } from "drizzle-orm";
 
+function isValidUUID(uuid: string): boolean {
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return uuidRegex.test(uuid);
+}
+
 const DEMO_USER_ID = "00000000-0000-0000-0000-000000000001";
 
 interface Answer {
-  problem_id: string;
-  option_id?: string;
+  problem_id: string | number;
+  option_id?: string | number;
   value?: string;
 }
 
@@ -28,7 +33,8 @@ export async function POST(
 ) {
   try {
     const { id: lessonId } = await params;
-    if (!lessonId) {
+
+    if (!lessonId || !isValidUUID(lessonId)) {
       return NextResponse.json(
         { error: "Validation", message: "Invalid lesson ID" },
         { status: 400 },
@@ -38,9 +44,16 @@ export async function POST(
     const body: SubmitRequest = await request.json();
 
     // Validation
-    if (!body.attempt_id || !body.answers || body.answers.length === 0) {
+    if (!body.attempt_id) {
       return NextResponse.json(
-        { error: "Validation", message: "attempt_id and answers are required" },
+        { error: "Validation", message: "attempt_id is required" },
+        { status: 400 },
+      );
+    }
+
+    if (!body.answers || body.answers.length === 0) {
+      return NextResponse.json(
+        { error: "Validation", message: "answers must be non-empty" },
         { status: 400 },
       );
     }
@@ -53,24 +66,10 @@ export async function POST(
       .limit(1);
 
     if (existingSubmission.length > 0) {
-      // Return the same result without processing again
-      const submission = existingSubmission[0];
-      const userStatsData = await db
-        .select()
-        .from(userStats)
-        .where(eq(userStats.userId, DEMO_USER_ID))
-        .limit(1);
-
-      return NextResponse.json({
-        correct_count: submission.correctCount,
-        earned_xp: submission.earnedXp,
-        new_total_xp: userStatsData[0]?.totalXp || 0,
-        streak: {
-          current: userStatsData[0]?.currentStreak || 0,
-          best: userStatsData[0]?.bestStreak || 0,
-        },
-        lesson_progress: 0, // Will be calculated below
-      });
+      return NextResponse.json(
+        { error: "DuplicateAttempt", message: "This attempt_id was already processed" },
+        { status: 409 },
+      );
     }
 
     // Get lesson problems with correct answers
@@ -88,7 +87,7 @@ export async function POST(
     }
 
     // Validate that all submitted problems exist
-    const submittedProblemIds = body.answers.map((a) => a.problem_id);
+    const submittedProblemIds = body.answers.map((a) => String(a.problem_id));
     const validProblemIds = lessonProblems.map((p) => p.id);
 
     for (const problemId of submittedProblemIds) {
@@ -108,7 +107,7 @@ export async function POST(
     let earnedXp = 0;
 
     for (const answer of body.answers) {
-      const problem = lessonProblems.find((p) => p.id === answer.problem_id);
+      const problem = lessonProblems.find((p) => p.id === String(answer.problem_id));
       if (!problem) continue;
 
       let isCorrect = false;
@@ -121,7 +120,7 @@ export async function POST(
           .orderBy(problemOptions.order);
 
         const selectedOption = options.find(
-          (opt: { id: string }) => opt.id === answer.option_id,
+          (opt: { id: string }) => opt.id === String(answer.option_id),
         );
         isCorrect = selectedOption?.text === problem.correctAnswer;
       } else if (problem.type === "input" && answer.value) {
