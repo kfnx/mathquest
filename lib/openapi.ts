@@ -1,48 +1,48 @@
-import { OpenAPIV3 } from 'openapi-types';
+import { OpenAPIV3 } from "openapi-types";
 
 export const openApiSpec: OpenAPIV3.Document = {
-  openapi: '3.0.0',
+  openapi: "3.0.0",
   info: {
-    title: 'MathQuest API',
-    description: 'API for the MathQuest learning platform',
-    version: '1.0.0',
+    title: "MathQuest API",
+    description: "API for the MathQuest learning platform",
+    version: "1.0.0",
     contact: {
-      name: 'MathQuest Team',
-      email: 'support@mathquest.com',
+      name: "MathQuest Team",
+      email: "support@mathquest.com",
     },
   },
   servers: [
     {
-      url: 'http://localhost:3000',
-      description: 'Development server',
+      url: "http://localhost:3000",
+      description: "Development server",
     },
   ],
   paths: {
-    '/api/lessons': {
+    "/api/lessons": {
       get: {
-        summary: 'Get all lessons',
-        description: 'Retrieve all available lessons with user progress',
-        tags: ['Lessons'],
+        summary: "Get all lessons",
+        description: "Retrieve all available lessons with user progress",
+        tags: ["Lessons"],
         responses: {
-          '200': {
-            description: 'List of lessons with progress',
+          "200": {
+            description: "List of lessons with progress",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  type: 'array',
+                  type: "array",
                   items: {
-                    $ref: '#/components/schemas/LessonWithProgress',
+                    $ref: "#/components/schemas/LessonWithProgress",
                   },
                 },
               },
             },
           },
-          '500': {
-            description: 'Internal server error',
+          "500": {
+            description: "Internal server error",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  $ref: '#/components/schemas/Error',
+                  $ref: "#/components/schemas/Error",
                 },
               },
             },
@@ -50,60 +50,60 @@ export const openApiSpec: OpenAPIV3.Document = {
         },
       },
     },
-    '/api/lessons/{id}': {
+    "/api/lessons/{id}": {
       get: {
-        summary: 'Get lesson by ID',
-        description: 'Retrieve a specific lesson with its problems and options',
-        tags: ['Lessons'],
+        summary: "Get lesson by ID",
+        description: "Retrieve a specific lesson with its problems and options",
+        tags: ["Lessons"],
         parameters: [
           {
-            name: 'id',
-            in: 'path',
+            name: "id",
+            in: "path",
             required: true,
-            description: 'Lesson ID',
+            description: "Lesson ID",
             schema: {
-              type: 'string',
-              format: 'uuid',
+              type: "string",
+              format: "uuid",
             },
           },
         ],
         responses: {
-          '200': {
-            description: 'Lesson details with problems',
+          "200": {
+            description: "Lesson details with problems",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  $ref: '#/components/schemas/LessonWithProblems',
+                  $ref: "#/components/schemas/LessonWithProblems",
                 },
               },
             },
           },
-          '400': {
-            description: 'Invalid lesson ID',
+          "400": {
+            description: "Invalid lesson ID",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  $ref: '#/components/schemas/Error',
+                  $ref: "#/components/schemas/Error",
                 },
               },
             },
           },
-          '404': {
-            description: 'Lesson not found',
+          "404": {
+            description: "Lesson not found",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  $ref: '#/components/schemas/Error',
+                  $ref: "#/components/schemas/Error",
                 },
               },
             },
           },
-          '500': {
-            description: 'Internal server error',
+          "500": {
+            description: "Internal server error",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  $ref: '#/components/schemas/Error',
+                  $ref: "#/components/schemas/Error",
                 },
               },
             },
@@ -111,70 +111,70 @@ export const openApiSpec: OpenAPIV3.Document = {
         },
       },
     },
-    '/api/lessons/{id}/submit': {
+    "/api/lessons/{id}/submit": {
       post: {
-        summary: 'Submit lesson answers',
-        description: 'Submit answers for a lesson and get results',
-        tags: ['Submissions'],
+        summary: "Submit lesson answers",
+        description: "Submit answers for a lesson and get results",
+        tags: ["Submissions"],
         parameters: [
           {
-            name: 'id',
-            in: 'path',
+            name: "id",
+            in: "path",
             required: true,
-            description: 'Lesson ID',
+            description: "Lesson ID",
             schema: {
-              type: 'string',
-              format: 'uuid',
+              type: "string",
+              format: "uuid",
             },
           },
         ],
         requestBody: {
           required: true,
           content: {
-            'application/json': {
+            "application/json": {
               schema: {
-                $ref: '#/components/schemas/SubmitRequest',
+                $ref: "#/components/schemas/SubmitRequest",
               },
             },
           },
         },
         responses: {
-          '200': {
-            description: 'Submission results',
+          "200": {
+            description: "Submission results",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  $ref: '#/components/schemas/SubmitResponse',
+                  $ref: "#/components/schemas/SubmitResponse",
                 },
               },
             },
           },
-          '400': {
-            description: 'Invalid request data',
+          "400": {
+            description: "Invalid request data",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  $ref: '#/components/schemas/Error',
+                  $ref: "#/components/schemas/Error",
                 },
               },
             },
           },
-          '404': {
-            description: 'Lesson not found',
+          "404": {
+            description: "Lesson not found",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  $ref: '#/components/schemas/Error',
+                  $ref: "#/components/schemas/Error",
                 },
               },
             },
           },
-          '500': {
-            description: 'Internal server error',
+          "500": {
+            description: "Internal server error",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  $ref: '#/components/schemas/Error',
+                  $ref: "#/components/schemas/Error",
                 },
               },
             },
@@ -182,28 +182,28 @@ export const openApiSpec: OpenAPIV3.Document = {
         },
       },
     },
-    '/api/profile': {
+    "/api/profile": {
       get: {
-        summary: 'Get user profile',
-        description: 'Retrieve user profile with stats and progress',
-        tags: ['Profile'],
+        summary: "Get user profile",
+        description: "Retrieve user profile with stats and progress",
+        tags: ["Profile"],
         responses: {
-          '200': {
-            description: 'User profile data',
+          "200": {
+            description: "User profile data",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  $ref: '#/components/schemas/UserProfile',
+                  $ref: "#/components/schemas/UserProfile",
                 },
               },
             },
           },
-          '500': {
-            description: 'Internal server error',
+          "500": {
+            description: "Internal server error",
             content: {
-              'application/json': {
+              "application/json": {
                 schema: {
-                  $ref: '#/components/schemas/Error',
+                  $ref: "#/components/schemas/Error",
                 },
               },
             },
@@ -215,255 +215,277 @@ export const openApiSpec: OpenAPIV3.Document = {
   components: {
     schemas: {
       LessonWithProgress: {
-        type: 'object',
+        type: "object",
         properties: {
           id: {
-            type: 'string',
-            format: 'uuid',
-            description: 'Lesson ID',
+            type: "string",
+            format: "uuid",
+            description: "Lesson ID",
           },
           title: {
-            type: 'string',
-            description: 'Lesson title',
+            type: "string",
+            description: "Lesson title",
           },
           description: {
-            type: 'string',
-            description: 'Lesson description',
+            type: "string",
+            description: "Lesson description",
           },
           order: {
-            type: 'integer',
-            description: 'Lesson order',
+            type: "integer",
+            description: "Lesson order",
           },
           progress: {
-            type: 'number',
+            type: "number",
             minimum: 0,
             maximum: 1,
-            description: 'Progress percentage (0-1)',
+            description: "Progress percentage (0-1)",
           },
           isCompleted: {
-            type: 'boolean',
-            description: 'Whether the lesson is completed',
+            type: "boolean",
+            description: "Whether the lesson is completed",
           },
           completedProblems: {
-            type: 'integer',
-            description: 'Number of completed problems',
+            type: "integer",
+            description: "Number of completed problems",
           },
           totalProblems: {
-            type: 'integer',
-            description: 'Total number of problems',
+            type: "integer",
+            description: "Total number of problems",
           },
         },
-        required: ['id', 'title', 'description', 'order', 'progress', 'isCompleted', 'completedProblems', 'totalProblems'],
+        required: [
+          "id",
+          "title",
+          "description",
+          "order",
+          "progress",
+          "isCompleted",
+          "completedProblems",
+          "totalProblems",
+        ],
       },
       LessonWithProblems: {
-        type: 'object',
+        type: "object",
         properties: {
           id: {
-            type: 'string',
-            format: 'uuid',
-            description: 'Lesson ID',
+            type: "string",
+            format: "uuid",
+            description: "Lesson ID",
           },
           title: {
-            type: 'string',
-            description: 'Lesson title',
+            type: "string",
+            description: "Lesson title",
           },
           description: {
-            type: 'string',
-            description: 'Lesson description',
+            type: "string",
+            description: "Lesson description",
           },
           problems: {
-            type: 'array',
+            type: "array",
             items: {
-              $ref: '#/components/schemas/Problem',
+              $ref: "#/components/schemas/Problem",
             },
           },
         },
-        required: ['id', 'title', 'description', 'problems'],
+        required: ["id", "title", "description", "problems"],
       },
       Problem: {
-        type: 'object',
+        type: "object",
         properties: {
           id: {
-            type: 'string',
-            format: 'uuid',
-            description: 'Problem ID',
+            type: "string",
+            format: "uuid",
+            description: "Problem ID",
           },
           question: {
-            type: 'string',
-            description: 'Problem question',
+            type: "string",
+            description: "Problem question",
           },
           type: {
-            type: 'string',
-            enum: ['multiple_choice', 'input'],
-            description: 'Problem type',
+            type: "string",
+            enum: ["multiple_choice", "input"],
+            description: "Problem type",
           },
           order: {
-            type: 'integer',
-            description: 'Problem order',
+            type: "integer",
+            description: "Problem order",
           },
           options: {
-            type: 'array',
+            type: "array",
             items: {
-              $ref: '#/components/schemas/ProblemOption',
+              $ref: "#/components/schemas/ProblemOption",
             },
-            description: 'Options for multiple choice problems',
+            description: "Options for multiple choice problems",
           },
         },
-        required: ['id', 'question', 'type', 'order'],
+        required: ["id", "question", "type", "order"],
       },
       ProblemOption: {
-        type: 'object',
+        type: "object",
         properties: {
           id: {
-            type: 'string',
-            format: 'uuid',
-            description: 'Option ID',
+            type: "string",
+            format: "uuid",
+            description: "Option ID",
           },
           text: {
-            type: 'string',
-            description: 'Option text',
+            type: "string",
+            description: "Option text",
           },
         },
-        required: ['id', 'text'],
+        required: ["id", "text"],
       },
       SubmitRequest: {
-        type: 'object',
+        type: "object",
         properties: {
           attempt_id: {
-            type: 'string',
-            description: 'Unique attempt identifier',
+            type: "string",
+            description: "Unique attempt identifier",
           },
           answers: {
-            type: 'array',
+            type: "array",
             items: {
-              $ref: '#/components/schemas/Answer',
+              $ref: "#/components/schemas/Answer",
             },
-            description: 'User answers',
+            description: "User answers",
           },
         },
-        required: ['attempt_id', 'answers'],
+        required: ["attempt_id", "answers"],
       },
       Answer: {
-        type: 'object',
+        type: "object",
         properties: {
           problem_id: {
-            type: 'string',
-            format: 'uuid',
-            description: 'Problem ID',
+            type: "string",
+            format: "uuid",
+            description: "Problem ID",
           },
           option_id: {
-            type: 'string',
-            format: 'uuid',
-            description: 'Selected option ID (for multiple choice)',
+            type: "string",
+            format: "uuid",
+            description: "Selected option ID (for multiple choice)",
           },
           value: {
-            type: 'string',
-            description: 'User input value (for input problems)',
+            type: "string",
+            description: "User input value (for input problems)",
           },
         },
-        required: ['problem_id'],
+        required: ["problem_id"],
       },
       SubmitResponse: {
-        type: 'object',
+        type: "object",
         properties: {
           correct_count: {
-            type: 'integer',
-            description: 'Number of correct answers',
+            type: "integer",
+            description: "Number of correct answers",
           },
           earned_xp: {
-            type: 'integer',
-            description: 'XP earned from this submission',
+            type: "integer",
+            description: "XP earned from this submission",
           },
           new_total_xp: {
-            type: 'integer',
-            description: 'New total XP after submission',
+            type: "integer",
+            description: "New total XP after submission",
           },
           streak: {
-            $ref: '#/components/schemas/Streak',
+            $ref: "#/components/schemas/Streak",
           },
           lesson_progress: {
-            type: 'number',
+            type: "number",
             minimum: 0,
             maximum: 1,
-            description: 'Lesson progress percentage',
+            description: "Lesson progress percentage",
           },
         },
-        required: ['correct_count', 'earned_xp', 'new_total_xp', 'streak', 'lesson_progress'],
+        required: [
+          "correct_count",
+          "earned_xp",
+          "new_total_xp",
+          "streak",
+          "lesson_progress",
+        ],
       },
       Streak: {
-        type: 'object',
+        type: "object",
         properties: {
           current: {
-            type: 'integer',
-            description: 'Current streak days',
+            type: "integer",
+            description: "Current streak days",
           },
           best: {
-            type: 'integer',
-            description: 'Best streak days',
+            type: "integer",
+            description: "Best streak days",
           },
         },
-        required: ['current', 'best'],
+        required: ["current", "best"],
       },
       UserProfile: {
-        type: 'object',
+        type: "object",
         properties: {
           total_xp: {
-            type: 'integer',
-            description: 'Total XP earned',
+            type: "integer",
+            description: "Total XP earned",
           },
           current_streak: {
-            type: 'integer',
-            description: 'Current streak days',
+            type: "integer",
+            description: "Current streak days",
           },
           best_streak: {
-            type: 'integer',
-            description: 'Best streak days',
+            type: "integer",
+            description: "Best streak days",
           },
           progress_percentage: {
-            type: 'number',
+            type: "number",
             minimum: 0,
             maximum: 100,
-            description: 'Overall progress percentage',
+            description: "Overall progress percentage",
           },
           lessons_completed: {
-            type: 'integer',
-            description: 'Number of completed lessons',
+            type: "integer",
+            description: "Number of completed lessons",
           },
           total_lessons: {
-            type: 'integer',
-            description: 'Total number of lessons',
+            type: "integer",
+            description: "Total number of lessons",
           },
         },
-        required: ['total_xp', 'current_streak', 'best_streak', 'progress_percentage', 'lessons_completed', 'total_lessons'],
+        required: [
+          "total_xp",
+          "current_streak",
+          "best_streak",
+          "progress_percentage",
+          "lessons_completed",
+          "total_lessons",
+        ],
       },
       Error: {
-        type: 'object',
+        type: "object",
         properties: {
           error: {
-            type: 'string',
-            description: 'Error type',
+            type: "string",
+            description: "Error type",
           },
           message: {
-            type: 'string',
-            description: 'Error message',
+            type: "string",
+            description: "Error message",
           },
         },
-        required: ['error', 'message'],
+        required: ["error", "message"],
       },
     },
   },
   tags: [
     {
-      name: 'Lessons',
-      description: 'Lesson management endpoints',
+      name: "Lessons",
+      description: "Lesson management endpoints",
     },
     {
-      name: 'Submissions',
-      description: 'Answer submission endpoints',
+      name: "Submissions",
+      description: "Answer submission endpoints",
     },
     {
-      name: 'Profile',
-      description: 'User profile endpoints',
+      name: "Profile",
+      description: "User profile endpoints",
     },
   ],
-}; 
+};

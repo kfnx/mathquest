@@ -143,33 +143,33 @@ export default function LessonPage({
         const result = await response.json();
         setResults(result);
         setShowResults(true);
-        
+
         // Trigger confetti animation with multiple bursts after a short delay
         setTimeout(() => {
           // First burst
           confettiRef.current?.fire({
             particleCount: 100,
             spread: 70,
-            origin: { y: 0.6 }
+            origin: { y: 0.6 },
           });
-          
+
           // Second burst from left
           setTimeout(() => {
             confettiRef.current?.fire({
               particleCount: 50,
               angle: 60,
               spread: 55,
-              origin: { x: 0 }
+              origin: { x: 0 },
             });
           }, 200);
-          
+
           // Third burst from right
           setTimeout(() => {
             confettiRef.current?.fire({
               particleCount: 50,
               angle: 120,
               spread: 55,
-              origin: { x: 1 }
+              origin: { x: 1 },
             });
           }, 400);
         }, 300);

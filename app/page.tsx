@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Trophy, Target, BookOpen, TrendingUp, CircleUserRound } from "lucide-react";
+import {
+  Trophy,
+  Target,
+  BookOpen,
+  TrendingUp,
+  CircleUserRound,
+} from "lucide-react";
 
 interface Lesson {
   id: number;

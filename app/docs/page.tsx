@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, FileText, Code, Play } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 
 interface ApiSpec {
   info: {
@@ -87,7 +87,10 @@ export default function DocsPage() {
       <div className="min-h-screen bg-[#f8f6f0] flex items-center justify-center">
         <div className="text-center">
           <p className="text-stone-600">Failed to load API documentation</p>
-          <Link href="/" className="text-stone-600 hover:underline mt-2 inline-block">
+          <Link
+            href="/"
+            className="text-stone-600 hover:underline mt-2 inline-block"
+          >
             Back to home
           </Link>
         </div>
@@ -114,8 +117,12 @@ export default function DocsPage() {
                 <FileText className="w-6 h-6 text-stone-700" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-stone-800">{spec.info.title}</h1>
-                <p className="text-sm text-stone-600">{spec.info.description}</p>
+                <h1 className="text-2xl font-bold text-stone-800">
+                  {spec.info.title}
+                </h1>
+                <p className="text-sm text-stone-600">
+                  {spec.info.description}
+                </p>
               </div>
             </div>
             <Link
@@ -135,7 +142,9 @@ export default function DocsPage() {
           {/* Sidebar */}
           <div className="lg:col-span-1">
             <div className="bg-white/80 backdrop-blur-sm border border-stone-200 rounded-lg p-6 shadow-sm sticky top-8">
-              <h2 className="text-lg font-semibold text-stone-800 mb-4">API Endpoints</h2>
+              <h2 className="text-lg font-semibold text-stone-800 mb-4">
+                API Endpoints
+              </h2>
               <nav className="space-y-2">
                 {spec.tags.map((tag) => (
                   <div key={tag.name} className="space-y-2">
@@ -146,8 +155,8 @@ export default function DocsPage() {
                       {endpoints
                         .filter((endpoint) =>
                           endpoint.methods.some((method) =>
-                            method.tags?.includes(tag.name)
-                          )
+                            method.tags?.includes(tag.name),
+                          ),
                         )
                         .map((endpoint) => (
                           <a
@@ -181,8 +190,8 @@ export default function DocsPage() {
                           method.method === "GET"
                             ? "bg-green-100 text-green-800"
                             : method.method === "POST"
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-gray-100 text-gray-800"
+                              ? "bg-blue-100 text-blue-800"
+                              : "bg-gray-100 text-gray-800"
                         }`}
                       >
                         {method.method}
@@ -200,16 +209,29 @@ export default function DocsPage() {
                     {/* Parameters */}
                     {method.parameters && method.parameters.length > 0 && (
                       <div className="mb-4">
-                        <h4 className="text-sm font-medium text-stone-700 mb-2">Parameters</h4>
+                        <h4 className="text-sm font-medium text-stone-700 mb-2">
+                          Parameters
+                        </h4>
                         <div className="bg-stone-50 rounded-lg p-3">
-                          {method.parameters?.map((param: ApiParameter, index: number) => (
-                            <div key={index} className="flex items-center space-x-2 text-sm">
-                              <span className="font-medium text-stone-800">{param.name}</span>
-                              <span className="text-stone-500">({param.in})</span>
-                              <span className="text-stone-400">-</span>
-                              <span className="text-stone-600">{param.description}</span>
-                            </div>
-                          ))}
+                          {method.parameters?.map(
+                            (param: ApiParameter, index: number) => (
+                              <div
+                                key={index}
+                                className="flex items-center space-x-2 text-sm"
+                              >
+                                <span className="font-medium text-stone-800">
+                                  {param.name}
+                                </span>
+                                <span className="text-stone-500">
+                                  ({param.in})
+                                </span>
+                                <span className="text-stone-400">-</span>
+                                <span className="text-stone-600">
+                                  {param.description}
+                                </span>
+                              </div>
+                            ),
+                          )}
                         </div>
                       </div>
                     )}
@@ -217,16 +239,22 @@ export default function DocsPage() {
                     {/* Request Body */}
                     {method.requestBody && (
                       <div className="mb-4">
-                        <h4 className="text-sm font-medium text-stone-700 mb-2">Request Body</h4>
+                        <h4 className="text-sm font-medium text-stone-700 mb-2">
+                          Request Body
+                        </h4>
                         <div className="bg-stone-50 rounded-lg p-3">
                           <pre className="text-sm text-stone-800 overflow-x-auto">
-                                                         {JSON.stringify(
-                               spec.components.schemas[
-                                 method.requestBody.content["application/json"].schema?.$ref?.split("/").pop() || ""
-                               ],
-                               null,
-                               2
-                             )}
+                            {JSON.stringify(
+                              spec.components.schemas[
+                                method.requestBody.content[
+                                  "application/json"
+                                ].schema?.$ref
+                                  ?.split("/")
+                                  .pop() || ""
+                              ],
+                              null,
+                              2,
+                            )}
                           </pre>
                         </div>
                       </div>
@@ -234,37 +262,50 @@ export default function DocsPage() {
 
                     {/* Responses */}
                     <div>
-                      <h4 className="text-sm font-medium text-stone-700 mb-2">Responses</h4>
+                      <h4 className="text-sm font-medium text-stone-700 mb-2">
+                        Responses
+                      </h4>
                       <div className="space-y-2">
-                                                 {Object.entries(method.responses).map(([code, response]: [string, ApiResponse]) => (
-                          <div key={code} className="bg-stone-50 rounded-lg p-3">
-                            <div className="flex items-center space-x-2 mb-2">
-                              <span
-                                className={`px-2 py-1 rounded text-xs font-medium ${
-                                  code.startsWith("2")
-                                    ? "bg-green-100 text-green-800"
-                                    : code.startsWith("4")
-                                    ? "bg-yellow-100 text-yellow-800"
-                                    : "bg-red-100 text-red-800"
-                                }`}
-                              >
-                                {code}
-                              </span>
-                              <span className="text-sm text-stone-600">{response.description}</span>
+                        {Object.entries(method.responses).map(
+                          ([code, response]: [string, ApiResponse]) => (
+                            <div
+                              key={code}
+                              className="bg-stone-50 rounded-lg p-3"
+                            >
+                              <div className="flex items-center space-x-2 mb-2">
+                                <span
+                                  className={`px-2 py-1 rounded text-xs font-medium ${
+                                    code.startsWith("2")
+                                      ? "bg-green-100 text-green-800"
+                                      : code.startsWith("4")
+                                        ? "bg-yellow-100 text-yellow-800"
+                                        : "bg-red-100 text-red-800"
+                                  }`}
+                                >
+                                  {code}
+                                </span>
+                                <span className="text-sm text-stone-600">
+                                  {response.description}
+                                </span>
+                              </div>
+                              {response.content && (
+                                <pre className="text-sm text-stone-800 overflow-x-auto">
+                                  {JSON.stringify(
+                                    spec.components.schemas[
+                                      response.content?.[
+                                        "application/json"
+                                      ]?.schema?.$ref
+                                        ?.split("/")
+                                        .pop() || ""
+                                    ],
+                                    null,
+                                    2,
+                                  )}
+                                </pre>
+                              )}
                             </div>
-                            {response.content && (
-                              <pre className="text-sm text-stone-800 overflow-x-auto">
-                                                             {JSON.stringify(
-                               spec.components.schemas[
-                                 response.content?.["application/json"]?.schema?.$ref?.split("/").pop() || ""
-                               ],
-                               null,
-                               2
-                             )}
-                              </pre>
-                            )}
-                          </div>
-                        ))}
+                          ),
+                        )}
                       </div>
                     </div>
                   </div>
@@ -276,4 +317,4 @@ export default function DocsPage() {
       </div>
     </div>
   );
-} 
+}
