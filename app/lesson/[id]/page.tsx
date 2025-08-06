@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle, Trophy, TrendingUp } from "lucide-react";
 import { use } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Confetti, ConfettiRef } from "@/components/magicui/confetti";
 import { v4 as uuidv4 } from "uuid";
 
@@ -81,6 +82,13 @@ export default function LessonPage({
 
     fetchLesson();
   }, [resolvedParams.id]);
+
+  // Scroll to top when lesson is complete
+  useEffect(() => {
+    if (showResults) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [showResults]);
 
   const currentProblem = lesson?.problems[currentProblemIndex];
 
@@ -241,74 +249,200 @@ export default function LessonPage({
 
   if (showResults && results) {
     return (
-      <div className="min-h-screen bg-[#f8f6f0] relative">
+      <motion.div 
+        className="min-h-screen bg-[#f8f6f0] relative"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5 }}
+      >
         <Confetti
           ref={confettiRef}
           className="fixed top-0 left-0 w-full h-full pointer-events-none z-50"
           manualstart={true}
         />
         <div className="max-w-2xl mx-auto px-4 py-8">
-          <div className="bg-white/80 backdrop-blur-sm border border-stone-200 rounded-lg shadow-lg p-8 text-center">
-            <div className="mb-6">
-              <div className="w-16 h-16 bg-stone-400 rounded-full flex items-center justify-center mx-auto mb-4">
+          <motion.div 
+            className="bg-white/80 backdrop-blur-sm border border-stone-200 rounded-lg shadow-lg p-8 text-center"
+            initial={{ scale: 0.8, opacity: 0, y: 50 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            transition={{ 
+              duration: 0.6, 
+              ease: "easeOut",
+              delay: 0.2 
+            }}
+          >
+            <motion.div 
+              className="mb-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+            >
+              <motion.div 
+                className="w-16 h-16 bg-gradient-to-r from-stone-400 to-stone-500 rounded-full flex items-center justify-center mx-auto mb-4"
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ 
+                  delay: 0.6, 
+                  duration: 0.6,
+                  type: "spring",
+                  stiffness: 200,
+                  damping: 15
+                }}
+              >
                 <CheckCircle className="w-8 h-8 text-white" />
-              </div>
-              <h2 className="text-2xl font-bold text-stone-800 mb-2">
+              </motion.div>
+              <motion.h2 
+                className="text-2xl font-bold text-stone-800 mb-2"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8, duration: 0.4 }}
+              >
                 Lesson Complete!
-              </h2>
-              <p className="text-stone-600">
+              </motion.h2>
+              <motion.p 
+                className="text-stone-600"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1, duration: 0.4 }}
+              >
                 Great job completing {lesson.title}
-              </p>
-            </div>
+              </motion.p>
+            </motion.div>
 
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div className="bg-stone-50 border border-stone-200 rounded-lg p-4">
-                <div className="flex items-center justify-center space-x-2 mb-2">
+            <motion.div 
+              className="grid grid-cols-2 gap-4 mb-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.2 }}
+            >
+              <motion.div 
+                className="bg-stone-50 border border-stone-200 rounded-lg p-4"
+                initial={{ opacity: 0, x: -30, scale: 0.9 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                transition={{ 
+                  delay: 1.3, 
+                  duration: 0.5,
+                  type: "spring",
+                  stiffness: 150,
+                  damping: 12
+                }}
+                whileHover={{ scale: 1.05, y: -5 }}
+              >
+                <motion.div 
+                  className="flex items-center justify-center space-x-2 mb-2"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 1.5 }}
+                >
                   <Trophy className="w-5 h-5 text-stone-600" />
                   <span className="text-sm text-stone-600">XP Earned</span>
-                </div>
-                <p className="text-2xl font-bold text-stone-800">
+                </motion.div>
+                <motion.p 
+                  className="text-2xl font-bold text-stone-800"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ 
+                    delay: 1.7, 
+                    duration: 0.6,
+                    type: "spring",
+                    stiffness: 200,
+                    damping: 10
+                  }}
+                >
                   +{results.earned_xp}
-                </p>
-              </div>
-              <div className="bg-stone-50 border border-stone-200 rounded-lg p-4">
-                <div className="flex items-center justify-center space-x-2 mb-2">
+                </motion.p>
+              </motion.div>
+              <motion.div 
+                className="bg-stone-50 border border-stone-200 rounded-lg p-4"
+                initial={{ opacity: 0, x: 30, scale: 0.9 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                transition={{ 
+                  delay: 1.4, 
+                  duration: 0.5,
+                  type: "spring",
+                  stiffness: 150,
+                  damping: 12
+                }}
+                whileHover={{ scale: 1.05, y: -5 }}
+              >
+                <motion.div 
+                  className="flex items-center justify-center space-x-2 mb-2"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 1.6 }}
+                >
                   <TrendingUp className="w-5 h-5 text-stone-600" />
                   <span className="text-sm text-stone-600">Correct</span>
-                </div>
-                <p className="text-2xl font-bold text-stone-800">
+                </motion.div>
+                <motion.p 
+                  className="text-2xl font-bold text-stone-800"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ 
+                    delay: 1.8, 
+                    duration: 0.6,
+                    type: "spring",
+                    stiffness: 200,
+                    damping: 10
+                  }}
+                >
                   {results.correct_count}/{lesson.problems.length}
-                </p>
-              </div>
-            </div>
+                </motion.p>
+              </motion.div>
+            </motion.div>
 
-            <div className="bg-stone-50 border border-stone-200 rounded-lg p-4 mb-6">
-              <h3 className="font-semibold text-stone-800 mb-2">Your Streak</h3>
+            <motion.div 
+              className="bg-stone-50 border border-stone-200 rounded-lg p-4 mb-6"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.9, duration: 0.5 }}
+            >
+              <motion.h3 
+                className="font-semibold text-stone-800 mb-2"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 2.1 }}
+              >
+                Your Streak
+              </motion.h3>
               <div className="flex items-center justify-center space-x-4">
-                <div>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 2.2, duration: 0.4 }}
+                >
                   <p className="text-sm text-stone-600">Current</p>
                   <p className="text-xl font-bold text-stone-800">
                     {results.streak.current} days
                   </p>
-                </div>
-                <div>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 2.3, duration: 0.4 }}
+                >
                   <p className="text-sm text-stone-600">Best</p>
                   <p className="text-xl font-bold text-stone-800">
                     {results.streak.best} days
                   </p>
-                </div>
+                </motion.div>
               </div>
-            </div>
+            </motion.div>
 
-            <button
+            <motion.button
               onClick={handleBackToHome}
-              className="w-full bg-stone-700 hover:bg-stone-800 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200"
+              className="w-full bg-stone-700 hover:bg-stone-800 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 2.4, duration: 0.4 }}
+              whileHover={{ scale: 1.02, y: -2 }}
+              whileTap={{ scale: 0.98 }}
             >
               Continue Learning
-            </button>
-          </div>
+            </motion.button>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -339,61 +473,120 @@ export default function LessonPage({
 
       {/* Progress Bar */}
       <div className="max-w-4xl mx-auto px-4 py-4">
-        <div className="w-full bg-stone-200 rounded-full h-2">
-          <div
-            className="bg-stone-400 h-2 rounded-full transition-all duration-300"
-            style={{
-              width: `${((currentProblemIndex + 1) / lesson.problems.length) * 100}%`,
+        <div className="w-full bg-stone-200 rounded-full h-3 overflow-hidden">
+          <motion.div
+            className="bg-gradient-to-r from-stone-400 to-stone-500 h-full rounded-full shadow-sm"
+            initial={{ width: 0 }}
+            animate={{ 
+              width: `${(currentProblemIndex / lesson.problems.length) * 100}%` 
             }}
-          ></div>
+            transition={{ 
+              duration: 0.8, 
+              ease: "easeOut",
+              type: "spring",
+              stiffness: 100,
+              damping: 15
+            }}
+          />
         </div>
+        <motion.div 
+          className="flex justify-between mt-2 text-xs text-stone-600"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+        >
+          <span>Progress</span>
+          <span>{Math.round((currentProblemIndex / lesson.problems.length) * 100)}%</span>
+        </motion.div>
       </div>
 
       {/* Problem */}
       <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-white/80 backdrop-blur-sm border border-stone-200 rounded-lg shadow-lg p-8">
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-stone-800 mb-4">
-              {currentProblem?.question}
-            </h2>
-          </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentProblemIndex}
+            className="bg-white/80 backdrop-blur-sm border border-stone-200 rounded-lg shadow-lg p-8"
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            transition={{ 
+              duration: 0.4,
+              ease: "easeInOut"
+            }}
+          >
+            <motion.div 
+              className="mb-8"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2 }}
+            >
+              <h2 className="text-2xl font-bold text-stone-800 mb-4">
+                {currentProblem?.question}
+              </h2>
+            </motion.div>
 
           {currentProblem?.type === "multiple_choice" &&
             currentProblem.options && (
-              <div className="space-y-3">
-                {currentProblem.options.map((option) => (
-                  <button
+              <motion.div 
+                className="space-y-3"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.3 }}
+              >
+                {currentProblem.options.map((option, index) => (
+                  <motion.button
                     key={option.id}
                     onClick={() => handleOptionSelect(option.id)}
                     className={`w-full p-4 text-left rounded-lg border-2 transition-all duration-200 ${
                       selectedOption === option.id
-                        ? "border-stone-400 bg-stone-50"
-                        : "border-stone-200 hover:border-stone-300"
+                        ? "border-stone-400 bg-stone-50 shadow-md"
+                        : "border-stone-200 hover:border-stone-300 hover:shadow-sm"
                     }`}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ 
+                      delay: 0.4 + index * 0.1,
+                      duration: 0.3,
+                      ease: "easeOut"
+                    }}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                   >
                     <span className="text-lg font-medium text-stone-800">
                       {option.text}
                     </span>
-                  </button>
+                  </motion.button>
                 ))}
-              </div>
+              </motion.div>
             )}
 
           {currentProblem?.type === "input" && (
-            <div className="space-y-4">
-              <input
+            <motion.div 
+              className="space-y-4"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.3, duration: 0.4 }}
+            >
+              <motion.input
                 type="number"
                 value={inputValue}
                 onChange={(e) => handleInputChange(e.target.value)}
                 placeholder="Enter your answer..."
-                className="w-full p-4 text-lg border-2 border-stone-200 rounded-lg focus:border-stone-400 focus:outline-none transition-colors"
+                className="w-full p-4 text-lg border-2 border-stone-200 rounded-lg focus:border-stone-400 focus:outline-none transition-colors focus:shadow-lg"
                 autoFocus
+                whileFocus={{ scale: 1.02 }}
+                transition={{ duration: 0.2 }}
               />
-            </div>
+            </motion.div>
           )}
 
-          <div className="mt-8">
-            <button
+          <motion.div 
+            className="mt-8"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.3 }}
+          >
+            <motion.button
               onClick={handleNext}
               disabled={
                 submitting ||
@@ -409,8 +602,27 @@ export default function LessonPage({
                   selectedOption === null) ||
                 (currentProblem?.type === "input" && !inputValue.trim())
                   ? "bg-stone-300 text-stone-500 cursor-not-allowed"
-                  : "bg-stone-700 hover:bg-stone-800 text-white"
+                  : "bg-stone-700 hover:bg-stone-800 text-white shadow-lg hover:shadow-xl"
               }`}
+              whileHover={
+                !(submitting ||
+                hasSubmitted ||
+                (currentProblem?.type === "multiple_choice" &&
+                  selectedOption === null) ||
+                (currentProblem?.type === "input" && !inputValue.trim()))
+                  ? { scale: 1.02, y: -2 }
+                  : {}
+              }
+              whileTap={
+                !(submitting ||
+                hasSubmitted ||
+                (currentProblem?.type === "multiple_choice" &&
+                  selectedOption === null) ||
+                (currentProblem?.type === "input" && !inputValue.trim()))
+                  ? { scale: 0.98 }
+                  : {}
+              }
+              transition={{ duration: 0.2 }}
             >
               {submitting ? (
                 <div className="flex items-center justify-center space-x-2">
@@ -424,9 +636,10 @@ export default function LessonPage({
               ) : (
                 "Complete Lesson"
               )}
-            </button>
-          </div>
-        </div>
+            </motion.button>
+          </motion.div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
